@@ -1,12 +1,52 @@
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
-build/
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
 dist/
-wheels/
-*.egg-info
+build/
+*.whl
+.Python
 
 # Virtual environments
-.venv
+.venv/
+venv/
+ENV/
+env/
 
-notebook/Documents
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files (large datasets)
+data/*.csv
+data/*.zip
+
+# Model files
+*.h5
+*.keras
+*.pb
+best_sentiment_model.keras
+
+# GloVe embeddings
+glove_embeddings/
+notebook/Documents/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Environment variables
+.env
+.env.local
