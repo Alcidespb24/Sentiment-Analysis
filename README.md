@@ -1,198 +1,169 @@
-# Stock Market Sentiment Analysis
+# Financial Text Sentiment Analysis with CNN + BiLSTM
 
-A deep learning project for analyzing sentiment in stock market-related text data using Bidirectional LSTM with CNN and GloVe embeddings.
+A reproducible deep-learning workflow for binary sentiment classification on stock-market text. The project combines deterministic text preprocessing, pre-trained word embeddings, and a hybrid **Conv1D + Bidirectional LSTM** architecture, with evaluation artifacts for model diagnostics.
 
-## 📋 Project Overview
+## Why this project exists
 
-This project implements a sophisticated sentiment analysis model to classify stock market-related text as positive or negative. The model uses a hybrid architecture combining:
+Financial text (headlines, short posts, market commentary) is noisy and context-dependent. This repository is structured to show an end-to-end ML workflow for handling that noise: from cleaning and representation, through sequence modeling, to evaluation plots that make model behavior inspectable.
 
-- **GloVe word embeddings** (300-dimensional pre-trained vectors)
-- **1D Convolutional layers** for feature extraction
-- **Bidirectional LSTM** for sequential pattern recognition
-- **Dense layers** with dropout for classification
+## Problem framing
 
-## 🚀 Features
+- **Task**: Binary sentiment classification (`Positive` vs `Negative`) on stock-market-related text.
+- **Input**: Short, informal financial text strings.
+- **Output**: Sentiment probability and thresholded class label.
+- **Dataset source used in workflow**: Kaggle Stock Market Sentiment Dataset (`stock_data.csv`).
 
-- **Data Preprocessing**: Text cleaning, tokenization, and stemming
-- **Exploratory Data Analysis**: Comprehensive visualizations including:
-  - Sentiment distribution
-  - Text length analysis
-  - N-gram analysis (unigrams, bigrams, trigrams)
-  - Word frequency distributions
-- **Deep Learning Model**: Hybrid CNN-BiLSTM architecture
-- **Model Evaluation**: 
-  - Confusion matrix
-  - ROC curve and AUC score
-  - Precision-Recall curve
-  - Classification report
-  - Prediction probability distributions
-- **Web Scraping**: News article extraction using Newspaper4k
+> Note: this repository does not claim production deployment. It is a portfolio-grade modeling workflow focused on experimentation, architecture, and evaluation discipline.
 
-## 📁 Project Structure
+## Model architecture
 
-```
-sentiment-analysis/
-├── notebook/
-│   └── working_ideas.ipynb    # Main analysis notebook
+The notebook implements a hybrid neural architecture:
+
+1. **Tokenized sequence input** (max length 50)
+2. **Embedding layer** initialized with pre-trained **GloVe 300d** vectors (frozen)
+3. **Spatial dropout** for embedding regularization
+4. **Conv1D** for local n-gram feature extraction
+5. **Bidirectional LSTM** for sequential context modeling
+6. **Dense + dropout blocks** for non-linear classification
+7. **Sigmoid output** for binary sentiment probability
+
+This architecture is designed to combine local phrase detection (CNN) with longer-range sequence context (BiLSTM).
+
+## Repository structure
+
+```text
+.
 ├── data/
-│   └── stock_data.csv         # Training dataset
-├── main.py                    # Main application script
-├── pyproject.toml             # Project dependencies
-└── README.md                  # This file
+│   └── stock_data.csv
+├── notebook/
+│   └── working_ideas.ipynb
+├── visualizations/
+│   ├── normalized_confusion_matrix.png
+│   ├── precision_recall_curve.png
+│   ├── roc_curve.png
+│   └── sentiment_distribution.png
+├── main.py
+├── pyproject.toml
+└── README.md
 ```
 
-## 🛠️ Installation
+## Pipeline overview
+
+### 1) Data preparation
+
+- Load `stock_data.csv`
+- Normalize labels from original values (`1`, `-1`) to binary classes
+- Stratified train/test split (80/20)
+
+### 2) Text preprocessing
+
+The preprocessing function in the notebook performs:
+
+- lowercasing
+- removal of URLs and mentions
+- removal of non-alphanumeric symbols
+- optional stopword removal
+- optional Snowball stemming
+
+### 3) Representation
+
+- Keras tokenizer fit on training text
+- integer sequence encoding + zero padding
+- embedding matrix built from pre-trained GloVe vectors
+
+### 4) Hybrid modeling
+
+- TensorFlow/Keras model with Conv1D + BiLSTM backbone
+- Binary cross-entropy objective
+- Adam optimizer
+- early stopping and validation monitoring
+
+### 5) Evaluation and diagnostics
+
+The workflow includes:
+
+- classification report
+- confusion matrix
+- ROC curve (AUC)
+- precision-recall curve
+- probability distribution checks
+
+Committed evaluation images are available in `visualizations/`.
+
+## Evaluation artifacts currently in this repo
+
+- `visualizations/normalized_confusion_matrix.png`
+- `visualizations/roc_curve.png`
+- `visualizations/precision_recall_curve.png`
+- `visualizations/sentiment_distribution.png`
+
+The repository intentionally avoids hard-coding headline performance numbers in this README; metrics should be read from a fresh run of the notebook to ensure reproducibility.
+
+## How to run
 
 ### Prerequisites
 
-- Python 3.12 or higher
-- [uv](https://docs.astral.sh/uv/) package manager
-- Kaggle account (for dataset access)
+- Python 3.12+
+- `uv` package manager
 
 ### Setup
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd "Sentiment Analysis"
-   ```
-
-2. **Install uv** (if not already installed)
-   ```bash
-   # On Windows
-   powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-   # On macOS/Linux
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
-
-3. **Install dependencies**
-   ```bash
-   uv sync
-   ```
-
-4. **Download the dataset from Kaggle**
-   
-   Option 1: Manual download
-   - Visit [Kaggle Stock Sentiment Dataset](https://www.kaggle.com/datasets/yash612/stockmarket-sentiment-dataset)
-   - Download `stock_data.csv`
-   - Place it in the `data/` directory
-
-   Option 2: Using Kaggle API
-   ```bash
-   # Install Kaggle CLI
-   uv pip install kaggle
-   
-   # Set up Kaggle credentials (download kaggle.json from your Kaggle account)
-   # Place kaggle.json in ~/.kaggle/ (Linux/Mac) or C:\Users\<username>\.kaggle\ (Windows)
-   
-   # Download dataset
-   kaggle datasets download -d yash612/stockmarket-sentiment-dataset
-   unzip stockmarket-sentiment-dataset.zip -d data/
-   ```
-
-5. **Download NLTK data**
-   ```python
-   import nltk
-   nltk.download('stopwords')
-   ```
-
-## 📊 Dataset
-
-The project uses a stock market sentiment dataset from Kaggle:
-- **Source**: [Stock Market Sentiment Dataset](https://www.kaggle.com/datasets/yash612/stockmarket-sentiment-dataset)
-- **File**: `stock_data.csv`
-- **Structure**:
-  - **Text column**: Stock market-related messages/tweets
-  - **Sentiment column**: Binary sentiment labels (1: Positive, -1: Negative)
-
-Download the dataset from Kaggle and place it in the `data/` directory before running the notebook.
-
-## 🔧 Usage
-
-### Running the Notebook
-
-1. Launch Jupyter:
-   ```bash
-   jupyter notebook
-   ```
-
-2. Open `notebook/working_ideas.ipynb`
-
-3. Run cells sequentially to:
-   - Load and preprocess data
-   - Perform exploratory data analysis
-   - Train the sentiment analysis model
-   - Evaluate model performance
-
-### Model Architecture
-
-```
-Input (50 tokens)
-    ↓
-Embedding Layer (300d GloVe)
-    ↓
-Spatial Dropout (0.2)
-    ↓
-Conv1D (64 filters, kernel=5)
-    ↓
-Bidirectional LSTM (64 units, dropout=0.2)
-    ↓
-Dense (512 units, ReLU)
-    ↓
-Dropout (0.5)
-    ↓
-Dense (512 units, ReLU)
-    ↓
-Output (Sigmoid)
+```bash
+# from repo root
+uv sync
 ```
 
-### Hyperparameters
+### Dataset
 
-- **Learning Rate**: 1e-3
-- **Batch Size**: 1024
-- **Epochs**: 10
-- **Max Sequence Length**: 50
-- **Train/Test Split**: 80/20
-- **Embedding Dimension**: 300
+The notebook expects:
 
-## 📈 Model Performance
+```text
+data/stock_data.csv
+```
 
-The model includes comprehensive evaluation metrics:
+If missing, download from Kaggle: <https://www.kaggle.com/datasets/yash612/stockmarket-sentiment-dataset>
 
-- **Accuracy**: Measured on test set
-- **Confusion Matrix**: Normalized visualization
-- **ROC-AUC**: Receiver Operating Characteristic curve
-- **Precision-Recall**: Average precision score
-- **Classification Report**: Precision, recall, F1-score per class
+### Execute workflow
 
-## 🔍 Text Preprocessing
+```bash
+uv run jupyter notebook notebook/working_ideas.ipynb
+```
 
-The preprocessing pipeline includes:
+Run cells in order to reproduce preprocessing, training, and evaluation artifacts.
 
-1. **Lowercase conversion**
-2. **URL removal**
-3. **Mention removal** (@username)
-4. **Special character removal**
-5. **Stopword removal**
-6. **Stemming** (SnowballStemmer)
+## Reproducibility notes
 
-## 📦 Dependencies
+- Random seed and train/test split parameters are configured in notebook cells.
+- Embedding download/loading is scripted in the notebook.
+- This repo is currently notebook-first; a dedicated training CLI/script is a recommended next step.
 
-Core dependencies:
-- `tensorflow` - Deep learning framework
-- `keras` - High-level neural networks API
-- `scikit-learn` - Machine learning utilities
-- `nltk` - Natural language processing
-- `pandas` - Data manipulation
-- `numpy` - Numerical computing
-- `matplotlib` - Plotting
-- `seaborn` - Statistical visualization
-- `newspaper4k` - Article scraping
+## Current limitations
 
-## 📄 License
+- Training and evaluation are notebook-centric rather than packaged as modular scripts.
+- External assets (Kaggle data, GloVe files) must be acquired separately.
+- No experiment tracking backend (MLflow/W&B) is currently wired in.
+- No model serving or inference API is included.
 
-This project is for educational purposes as part of CAP 5640 coursework.
+## Next improvements
 
-## 👨‍💻 Author
+- Refactor notebook logic into `src/` modules (`data`, `features`, `models`, `evaluation`).
+- Add a CLI entrypoint (`train`, `evaluate`, `predict`).
+- Introduce experiment tracking and model versioning.
+- Add automated tests for preprocessing and data contracts.
+- Add configuration management (YAML/Hydra/Pydantic settings).
 
-Alcides Perez - Created for CAP 5640 - MS Computer Science, Fall 2025
+---
+
+## Suggested GitHub metadata
+
+### Recommended repository description
+
+> Deep learning pipeline for financial-text sentiment classification using preprocessing, GloVe embeddings, and a CNN + BiLSTM architecture with evaluation diagnostics.
+
+### Recommended topics
+
+`nlp`, `sentiment-analysis`, `financial-nlp`, `deep-learning`, `tensorflow`, `keras`, `bilstm`, `cnn`, `word-embeddings`, `glove`, `text-classification`, `machine-learning`
+
+### Optional repository name improvement
+
+`financial-text-sentiment-cnn-bilstm`
